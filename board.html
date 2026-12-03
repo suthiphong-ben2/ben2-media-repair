@@ -37,11 +37,21 @@
        break-inside:avoid;-webkit-column-break-inside:avoid}
   .bld h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
   .bhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-  .keepers{display:flex;align-items:center;gap:6px;margin-left:auto}
-  .keepers img,.keepers .ph{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
-  .keepers .ph{background:var(--tile);color:var(--dim);display:flex;align-items:center;
-               justify-content:center;font-size:11px;font-weight:600}
-  .keepers span{font-size:12.5px;color:var(--faint)}
+  .keepers{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+  .kp{display:inline-flex;align-items:center;gap:7px;background:var(--field);
+      border:1px solid var(--edge);border-radius:999px;padding:3px 12px 3px 3px;
+      font-size:13px;color:var(--dim);max-width:100%}
+  .kp img,.kp .ph{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
+  .kp .ph{background:var(--tile);color:var(--dim);border:1px solid var(--edge-hi);
+          display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+  .kp b{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nokeeper{font-size:13px;color:var(--urgent);margin:0 0 14px}
+
+  /* ผู้ดูแลในลิ้นชักรายละเอียด */
+  .who-looks{border:1px solid var(--edge);border-radius:var(--radius);
+             padding:13px 15px;margin-bottom:16px;background:var(--field)}
+  .who-looks .lbl{font-size:12.5px;color:var(--faint);margin-bottom:8px}
+  .who-looks .kp{background:transparent;border:0;padding:0;margin-right:14px}
 
   /* ราวบอกชั้น เดินยาวต่อเนื่องเหมือนช่องบันได */
   .floors{position:relative}
@@ -182,6 +192,7 @@
   <button class="close" onclick="closeSheet()">ปิด</button>
   <h3 id="sheetTitle"></h3>
   <div class="where" id="sheetWhere"></div>
+  <div id="sheetWho"></div>
   <div id="sheetBody"></div>
 </aside>
 
@@ -245,6 +256,15 @@
     return map;
   }
 
+  // ชิปผู้ดูแลหนึ่งคน ใช้ทั้งบนหัวอาคารและในลิ้นชัก
+  function keeperChip(c){
+    var ch = esc((c.name || '?').trim().charAt(0));
+    var avatar = c.photo
+      ? '<img src="' + esc(c.photo) + '" alt="" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>' + ch + '</span>\'">'
+      : '<span class="ph">' + ch + '</span>';
+    return '<span class="kp">' + avatar + '<b>' + esc(c.name) + '</b></span>';
+  }
+
   function draw(){
     document.getElementById('site').style.columns = '';
     var jobs = byRoom();
@@ -281,12 +301,10 @@
     document.getElementById('site').innerHTML = order.map(function(b){
       var info = blds.filter(function(x){ return x.code === b; })[0];
       var title = info ? (info.name || 'อาคาร ' + b) : (b === '-' ? 'ไม่ระบุอาคาร' : 'อาคาร ' + b);
-      var keep = (info && info.caretakers || []).map(function(c){
-        return c.photo
-          ? '<img src="' + esc(c.photo) + '" alt="' + esc(c.name) + '" title="' + esc(c.name) +
-            '" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>' + esc(c.name.trim().charAt(0)) + '</span>\'">'
-          : '<span class="ph" title="' + esc(c.name) + '">' + esc(c.name.trim().charAt(0)) + '</span>';
-      }).join('');
+      var cares = (info && info.caretakers) || [];
+      var keep = cares.length
+        ? '<div class="keepers">' + cares.map(keeperChip).join('') + '</div>'
+        : (b === '-' ? '' : '<p class="nokeeper">ยังไม่ได้กำหนดครูผู้ดูแลอาคารนี้</p>');
 
       var floors = Object.keys(site[b]).sort().reverse();
       var rows = floors.map(function(f){
@@ -300,10 +318,9 @@
           '</div><div class="units">' + units + '</div></div>';
       }).join('');
 
-      return '<section class="bld"><div class="bhead"><h2>' + esc(title) + '</h2>' +
-        (keep ? '<div class="keepers"><span>ผู้ดูแล</span>' + keep + '</div>' : '') +
-        '</div>' + (rows ? '<div class="floors">' + rows + '</div>'
-                      : '<p class="quiet">ไม่มีห้องที่มีงานค้างในอาคารนี้</p>') + '</section>';
+      return '<section class="bld"><div class="bhead"><h2>' + esc(title) + '</h2></div>' + keep +
+        (rows ? '<div class="floors">' + rows + '</div>'
+              : '<p class="quiet">ไม่มีห้องที่มีงานค้างในอาคารนี้</p>') + '</section>';
     }).join('');
   }
 
@@ -346,6 +363,24 @@
     var parts = key.split('|');
     document.getElementById('sheetTitle').textContent = parts[0] ? 'ห้อง ' + parts[0] : parts[1];
     document.getElementById('sheetWhere').textContent = parts[0] ? parts[1] : 'ไม่ระบุเลขห้อง';
+
+    // ใครดูแลห้องนี้ — ครูประจำโครงการมาก่อน แล้วจึงครูผู้ดูแลอาคาร
+    var room = (DATA.rooms || []).filter(function(r){ return (r.code || '') === parts[0] && (r.name || '') === parts[1]; })[0];
+    var bld = room ? (DATA.buildings || []).filter(function(x){ return x.code === String(room.building); })[0] : null;
+    var roomCares = (room && room.caretakers) || [];
+    var bldCares = (bld && bld.caretakers) || [];
+    var who = '';
+    if (roomCares.length) {
+      who += '<div class="who-looks"><div class="lbl">ผู้ดูแลห้องนี้' +
+             (room.program ? ' · ' + esc(room.program) : '') + '</div>' +
+             roomCares.map(keeperChip).join('') + '</div>';
+    }
+    if (bldCares.length) {
+      who += '<div class="who-looks"><div class="lbl">ผู้ดูแล' +
+             esc(bld.name || 'อาคาร ' + bld.code) + '</div>' +
+             bldCares.map(keeperChip).join('') + '</div>';
+    }
+    document.getElementById('sheetWho').innerHTML = who;
 
     document.getElementById('sheetBody').innerHTML = jobs.length
       ? jobs.map(function(t){
