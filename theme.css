@@ -5,28 +5,30 @@
    =========================================================== */
 
 :root{
-  /* พื้นและโครง */
+  /* พื้นและโครง — ไล่จากพื้นหน้าไปหาสิ่งที่อยู่ใกล้ตา ยิ่งใกล้ยิ่งสว่าง
+     ทุกคู่สีผ่านเกณฑ์คอนทราสต์ WCAG AA (ข้อความ 4.5:1) */
   --board:#091B38;      /* พื้นหลังทั้งหน้า */
-  --panel:#112B52;      /* การ์ดและกล่อง */
-  --edge:#1E3B68;       /* เส้นขอบ */
-  --tile:#17315A;       /* ปุ่มหรือช่องที่ยังไม่ถูกเลือก */
-  --tile-edge:#254674;
-  --field:#0E2447;      /* ช่องกรอกข้อมูล */
+  --panel:#1A3B6A;      /* การ์ดและกล่อง */
+  --field:#22497E;      /* ช่องกรอกและปุ่มรอง สว่างกว่าการ์ดเพื่อให้เห็นว่ากดหรือพิมพ์ได้ */
+  --tile:#22497E;
+  --tile-edge:#4A7BBD;
+  --edge:#3F70B3;       /* เส้นคั่นและขอบการ์ด */
+  --edge-hi:#5B8ECF;    /* ขอบช่องกรอกและปุ่ม ต้องเห็นชัดกว่าเส้นคั่นทั่วไป */
 
   /* ตัวอักษร */
-  --ink:#EAF0FB;        /* ข้อความหลัก */
-  --dim:#8BA2C7;        /* ข้อความรอง */
-  --faint:#5C76A0;      /* ข้อความจาง */
+  --ink:#F2F6FD;        /* ข้อความหลัก */
+  --dim:#C2D4EE;        /* ข้อความรอง */
+  --faint:#A8BFE0;      /* ข้อความประกอบ เช่น วันเวลา คำอธิบายใต้ช่อง */
   --on-bright:#0A1C36;  /* ตัวอักษรบนพื้นสีสด */
 
   /* สีสถานะ ใช้ความหมายเดียวกันทุกหน้า */
   --wait:#FFC426;       /* รอดำเนินการ และเป็นสีหลักของโรงเรียน */
-  --doing:#4FA3FF;      /* กำลังดำเนินการ */
-  --hold:#B48CFF;       /* รออะไหล่ */
-  --ok:#3FBF8F;         /* เสร็จสิ้น */
-  --cancel:#6E82A6;     /* ยกเลิก */
-  --urgent:#FF5A47;     /* ด่วน ยังไม่มีคนรับ */
-  --danger:#FF7A6B;     /* ข้อความผิดพลาด */
+  --doing:#5FB0FF;      /* กำลังดำเนินการ */
+  --hold:#C4A3FF;       /* รออะไหล่ */
+  --ok:#4FD3A3;         /* เสร็จสิ้น */
+  --cancel:#8A9DBE;     /* ยกเลิก */
+  --urgent:#FF6B57;     /* ด่วน ยังไม่มีคนรับ */
+  --danger:#FF9387;     /* ข้อความผิดพลาด */
 
   --radius:12px;
 }
@@ -36,7 +38,7 @@ html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--board);color:var(--ink);
   font-family:'Anuphan',system-ui,sans-serif;font-size:16px;line-height:1.6;
-  background-image:radial-gradient(1200px 600px at 50% -10%, #12305C 0%, transparent 70%);
+  background-image:radial-gradient(1200px 620px at 50% -12%, #0E2550 0%, transparent 72%);
   background-attachment:fixed;
 }
 .wrap{max-width:660px;margin:0 auto;padding:0 18px 64px}
@@ -47,7 +49,7 @@ header .wrap{padding-bottom:18px}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{width:48px;height:48px;object-fit:contain;flex:none}
 .brand h1{margin:0;font-size:23px;font-weight:700;letter-spacing:-.015em;line-height:1.22}
-.brand p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.brand p{margin:3px 0 0;font-size:14.5px;color:var(--dim)}
 .brand a{color:var(--wait);text-decoration:none;font-weight:500}
 .brand a:hover{text-decoration:underline}
 
@@ -59,9 +61,9 @@ header .wrap{padding-bottom:18px}
 
 /* ---------- ปุ่ม ---------- */
 button{font-family:inherit;font-size:15px;font-weight:600;border-radius:10px;cursor:pointer;
-       border:1px solid var(--edge);background:var(--tile);color:var(--ink);padding:9px 16px}
-button:hover{border-color:#3C6BA8;background:#1D3A66}
-button:disabled{background:#1A2C49;border-color:var(--edge);color:var(--faint);cursor:progress}
+       border:1px solid var(--edge-hi);background:var(--field);color:var(--ink);padding:9px 16px}
+button:hover{border-color:#7FABE0;background:#2A5894}
+button:disabled{background:#1B3253;border-color:var(--edge);color:var(--faint);cursor:progress}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
 textarea:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
 
@@ -69,15 +71,15 @@ textarea:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--wai
 .btn-primary:hover{background:#FFD049;border-color:#FFD049}
 .btn-primary:disabled{background:#4A5570;border-color:#4A5570;color:#9DACC6}
 
-.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink)}
-.ghost:hover{background:#15305A;border-color:#3C6BA8}
+.ghost{background:transparent;border:1px solid var(--edge-hi);color:var(--ink)}
+.ghost:hover{background:#244E86;border-color:#7FABE0}
 
 /* ปุ่มเล็กบนหัวเว็บ */
-.who button,.hdr{background:transparent;border:1px solid var(--edge);color:var(--ink);
+.who button,.hdr{background:transparent;border:1px solid var(--edge-hi);color:var(--ink);
      padding:5px 13px;font-size:13px;font-weight:500;border-radius:999px;
      text-decoration:none;white-space:nowrap;display:inline-block;font-family:inherit;
      cursor:pointer;line-height:1.7}
-.who button:hover,.hdr:hover{background:#15305A;border-color:#3C6BA8}
+.who button:hover,.hdr:hover{background:#244E86;border-color:#7FABE0}
 
 /* ---------- การ์ด ---------- */
 .card{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);
@@ -87,21 +89,21 @@ h2{font-size:18px;font-weight:600;margin:0 0 4px}
 
 /* ---------- ช่องกรอกข้อมูล ---------- */
 label{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
-.hint{font-weight:400;color:var(--dim);font-size:13px}
+.hint{font-weight:400;color:var(--faint);font-size:13.5px}
 /* ครอบทุก input รวมถึงตัวที่ไม่ได้ระบุ type */
 input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=submit]),
 select,textarea{
-  width:100%;padding:11px 13px;border:1px solid var(--edge);border-radius:10px;
+  width:100%;padding:11px 13px;border:1px solid var(--edge-hi);border-radius:10px;
   font-family:inherit;font-size:16px;background:var(--field);color:var(--ink)}
 textarea{min-height:100px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wait);
   box-shadow:0 0 0 3px rgba(255,196,38,.16)}
 input::placeholder,textarea::placeholder{color:var(--faint)}
 input[type=file]{font-size:14px;color:var(--dim)}
-input[type=file]::file-selector-button{font-family:inherit;font-size:14px;font-weight:500;
-  background:var(--tile);color:var(--ink);border:1px solid var(--tile-edge);
+input[type=file]::file-selector-button{font-family:inherit;font-size:14.5px;font-weight:500;
+  background:var(--field);color:var(--ink);border:1px solid var(--edge-hi);
   border-radius:8px;padding:8px 14px;margin-right:10px;cursor:pointer}
-input[type=file]::file-selector-button:hover{background:#1D3A66;border-color:#3C6BA8}
+input[type=file]::file-selector-button:hover{background:#2A5894;border-color:#7FABE0}
 select option{background:var(--field);color:var(--ink)}
 
 /* ---------- ข้อความแจ้งผล ---------- */
@@ -120,19 +122,22 @@ select option{background:var(--field);color:var(--ink)}
 /* ---------- กล่องซ้อนหน้า ---------- */
 .gate{position:fixed;inset:0;background:rgba(4,12,26,.68);display:flex;align-items:center;
       justify-content:center;padding:20px;z-index:60}
-.gate .box{background:var(--panel);border:1px solid var(--edge);border-top:4px solid var(--wait);
+.gate .box{background:var(--panel);border:1px solid var(--edge-hi);border-top:4px solid var(--wait);
            border-radius:var(--radius);padding:26px;max-width:430px;width:100%}
 .gate h2{margin-bottom:6px}
 .gate p{margin:0 0 16px;font-size:14px;color:var(--dim)}
 
 /* ---------- ท้ายหน้า ---------- */
 footer{border-top:1px solid var(--edge);margin-top:26px;padding:18px 0 0;
-       font-size:13px;color:var(--faint);line-height:1.8}
+       font-size:13.5px;color:var(--faint);line-height:1.8}
 footer b{display:block;font-weight:600;color:var(--dim);font-size:14px}
 footer a{color:var(--dim)}
 
 .hidden{display:none}
 .empty,.loading,.quiet{color:var(--faint);font-size:15px}
+
+/* เส้นคั่นในการ์ดต้องเห็นได้ชัดพอ */
+hr{border:0;border-top:1px solid var(--edge)}
 
 @media (max-width:420px){
   .brand h1{font-size:20px}

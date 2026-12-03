@@ -23,16 +23,16 @@
   .care .ph{width:44px;height:44px;border-radius:50%;flex:none;background:var(--tile);
             color:var(--dim);display:flex;align-items:center;justify-content:center;
             font-weight:600;font-size:18px;border:1px solid var(--tile-edge)}
-  .care .role{font-size:12px;color:var(--faint);line-height:1.4}
+  .care .role{font-size:12.5px;color:var(--faint);line-height:1.4}
   .care .nm{font-weight:600;font-size:15px}
 
   /* ชิปเลือกอุปกรณ์ */
   .chips{display:flex;flex-wrap:wrap;gap:9px}
   .chip{position:relative}
   .chip input{position:absolute;opacity:0;width:0;height:0}
-  .chip span{display:block;padding:9px 15px;border:1px solid var(--tile-edge);border-radius:999px;
-             cursor:pointer;font-size:15px;background:var(--tile);user-select:none;transition:background .12s}
-  .chip span:hover{border-color:#3C6BA8}
+  .chip span{display:block;padding:9px 15px;border:1px solid var(--edge-hi);border-radius:999px;
+             cursor:pointer;font-size:15px;background:var(--field);user-select:none;transition:background .12s}
+  .chip span:hover{border-color:#7FABE0}
   .chip input:checked + span{background:var(--wait);border-color:var(--wait);
              color:var(--on-bright);font-weight:600}
   .chip input:focus-visible + span{outline:2px solid var(--wait);outline-offset:2px}
@@ -45,10 +45,10 @@
              border:1px solid var(--edge);border-left:4px solid var(--edge);border-radius:10px;
              padding:12px 14px;cursor:pointer;background:var(--field)}
   .sev input{margin-top:5px;flex:none;accent-color:var(--wait)}
-  .sev label:has(input:checked){border-left-color:var(--wait);background:#16294A;border-color:#30507F}
+  .sev label:has(input:checked){border-left-color:var(--wait);background:#27548E;border-color:var(--edge-hi)}
   .sev label:has(input:focus-visible){outline:2px solid var(--wait);outline-offset:2px}
   .sev b{display:block;font-weight:600}
-  .sev small{color:var(--dim);font-size:13px}
+  .sev small{color:var(--dim);font-size:13.5px}
 
   .btn-primary{width:100%;padding:15px 20px;font-size:17px}
 
@@ -58,7 +58,7 @@
   .ticket .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
   .ticket .id{font-weight:700;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
   .ticket .room{font-size:16px;font-weight:500;margin:3px 0}
-  .ticket .meta{font-size:13px;color:var(--faint)}
+  .ticket .meta{font-size:13.5px;color:var(--faint)}
 
   #preview{max-width:100%;border-radius:10px;margin-top:12px;display:none;border:1px solid var(--edge)}
 
