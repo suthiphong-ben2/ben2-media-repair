@@ -1,0 +1,142 @@
+/* ===========================================================
+   ธีมกลางของระบบแจ้งซ่อมอุปกรณ์สื่อ โรงเรียนเบญจมราชรังสฤษฎิ์ ๒
+   ทุกหน้าใช้ไฟล์นี้ร่วมกัน แก้สีหรือฟอนต์ที่นี่ที่เดียวเปลี่ยนทั้งระบบ
+   แนวคิด: แผงไฟอาคาร พื้นน้ำเงินกรมเงียบ ๆ ให้สีเหลืองทำงานเฉพาะจุดที่ต้องการสายตา
+   =========================================================== */
+
+:root{
+  /* พื้นและโครง */
+  --board:#091B38;      /* พื้นหลังทั้งหน้า */
+  --panel:#112B52;      /* การ์ดและกล่อง */
+  --edge:#1E3B68;       /* เส้นขอบ */
+  --tile:#17315A;       /* ปุ่มหรือช่องที่ยังไม่ถูกเลือก */
+  --tile-edge:#254674;
+  --field:#0E2447;      /* ช่องกรอกข้อมูล */
+
+  /* ตัวอักษร */
+  --ink:#EAF0FB;        /* ข้อความหลัก */
+  --dim:#8BA2C7;        /* ข้อความรอง */
+  --faint:#5C76A0;      /* ข้อความจาง */
+  --on-bright:#0A1C36;  /* ตัวอักษรบนพื้นสีสด */
+
+  /* สีสถานะ ใช้ความหมายเดียวกันทุกหน้า */
+  --wait:#FFC426;       /* รอดำเนินการ และเป็นสีหลักของโรงเรียน */
+  --doing:#4FA3FF;      /* กำลังดำเนินการ */
+  --hold:#B48CFF;       /* รออะไหล่ */
+  --ok:#3FBF8F;         /* เสร็จสิ้น */
+  --cancel:#6E82A6;     /* ยกเลิก */
+  --urgent:#FF5A47;     /* ด่วน ยังไม่มีคนรับ */
+  --danger:#FF7A6B;     /* ข้อความผิดพลาด */
+
+  --radius:12px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--board);color:var(--ink);
+  font-family:'Anuphan',system-ui,sans-serif;font-size:16px;line-height:1.6;
+  background-image:radial-gradient(1200px 600px at 50% -10%, #12305C 0%, transparent 70%);
+  background-attachment:fixed;
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 18px 64px}
+
+/* ---------- หัวเว็บ ---------- */
+header{padding:22px 0 0;margin-bottom:24px;border-bottom:2px solid var(--wait)}
+header .wrap{padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:48px;height:48px;object-fit:contain;flex:none}
+.brand h1{margin:0;font-size:23px;font-weight:700;letter-spacing:-.015em;line-height:1.22}
+.brand p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.brand a{color:var(--wait);text-decoration:none;font-weight:500}
+.brand a:hover{text-decoration:underline}
+
+.who{margin-top:16px;padding-top:14px;border-top:1px solid var(--edge);
+     font-size:14px;display:flex;justify-content:space-between;align-items:center;
+     gap:10px 12px;flex-wrap:wrap;color:var(--dim)}
+.who b{color:var(--ink);font-weight:600}
+.who .actions{display:flex;gap:8px;flex:none}
+
+/* ---------- ปุ่ม ---------- */
+button{font-family:inherit;font-size:15px;font-weight:600;border-radius:10px;cursor:pointer;
+       border:1px solid var(--edge);background:var(--tile);color:var(--ink);padding:9px 16px}
+button:hover{border-color:#3C6BA8;background:#1D3A66}
+button:disabled{background:#1A2C49;border-color:var(--edge);color:var(--faint);cursor:progress}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+
+.btn-primary{background:var(--wait);border-color:var(--wait);color:#2A1D00;font-weight:700}
+.btn-primary:hover{background:#FFD049;border-color:#FFD049}
+.btn-primary:disabled{background:#4A5570;border-color:#4A5570;color:#9DACC6}
+
+.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink)}
+.ghost:hover{background:#15305A;border-color:#3C6BA8}
+
+/* ปุ่มเล็กบนหัวเว็บ */
+.who button,.hdr{background:transparent;border:1px solid var(--edge);color:var(--ink);
+     padding:5px 13px;font-size:13px;font-weight:500;border-radius:999px;
+     text-decoration:none;white-space:nowrap;display:inline-block;font-family:inherit;
+     cursor:pointer;line-height:1.7}
+.who button:hover,.hdr:hover{background:#15305A;border-color:#3C6BA8}
+
+/* ---------- การ์ด ---------- */
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);
+      padding:20px 22px;margin-bottom:16px}
+h2{font-size:18px;font-weight:600;margin:0 0 4px}
+.rule{width:34px;height:3px;background:var(--wait);border-radius:2px;margin-bottom:18px}
+
+/* ---------- ช่องกรอกข้อมูล ---------- */
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
+.hint{font-weight:400;color:var(--dim);font-size:13px}
+/* ครอบทุก input รวมถึงตัวที่ไม่ได้ระบุ type */
+input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=submit]),
+select,textarea{
+  width:100%;padding:11px 13px;border:1px solid var(--edge);border-radius:10px;
+  font-family:inherit;font-size:16px;background:var(--field);color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wait);
+  box-shadow:0 0 0 3px rgba(255,196,38,.16)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input[type=file]{font-size:14px;color:var(--dim)}
+input[type=file]::file-selector-button{font-family:inherit;font-size:14px;font-weight:500;
+  background:var(--tile);color:var(--ink);border:1px solid var(--tile-edge);
+  border-radius:8px;padding:8px 14px;margin-right:10px;cursor:pointer}
+input[type=file]::file-selector-button:hover{background:#1D3A66;border-color:#3C6BA8}
+select option{background:var(--field);color:var(--ink)}
+
+/* ---------- ข้อความแจ้งผล ---------- */
+.msg{padding:13px 16px;border-radius:var(--radius);margin-bottom:16px;font-size:15px;
+     border:1px solid var(--edge);border-left:4px solid var(--ok);background:var(--panel);color:var(--ink)}
+.msg.ok{border-left-color:var(--ok)}
+.msg.err{border-left-color:var(--urgent);color:#FFD9D3}
+
+/* ---------- ป้ายสถานะ ---------- */
+.badge{font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;
+       white-space:nowrap;color:var(--on-bright)}
+.b-wait{background:var(--wait)}   .b-doing{background:var(--doing)}
+.b-hold{background:var(--hold)}   .b-done{background:var(--ok)}
+.b-cancel{background:var(--cancel);color:#0C1A2E}
+
+/* ---------- กล่องซ้อนหน้า ---------- */
+.gate{position:fixed;inset:0;background:rgba(4,12,26,.68);display:flex;align-items:center;
+      justify-content:center;padding:20px;z-index:60}
+.gate .box{background:var(--panel);border:1px solid var(--edge);border-top:4px solid var(--wait);
+           border-radius:var(--radius);padding:26px;max-width:430px;width:100%}
+.gate h2{margin-bottom:6px}
+.gate p{margin:0 0 16px;font-size:14px;color:var(--dim)}
+
+/* ---------- ท้ายหน้า ---------- */
+footer{border-top:1px solid var(--edge);margin-top:26px;padding:18px 0 0;
+       font-size:13px;color:var(--faint);line-height:1.8}
+footer b{display:block;font-weight:600;color:var(--dim);font-size:14px}
+footer a{color:var(--dim)}
+
+.hidden{display:none}
+.empty,.loading,.quiet{color:var(--faint);font-size:15px}
+
+@media (max-width:420px){
+  .brand h1{font-size:20px}
+  .brand img{width:42px;height:42px}
+  .card{padding:17px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}

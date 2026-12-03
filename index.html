@@ -8,133 +8,61 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root{
-    --navy:#0B2A5B; --navy-deep:#071D40; --blue:#1A4FB4; --blue-dark:#123A87;
-    --gold:#FFC426; --gold-deep:#D19700;
-    --ink:#15203A; --muted:#5C6782; --paper:#F3F6FC; --surface:#fff;
-    --line:#DCE3F2;
-    --doing:#1A4FB4; --hold:#6B4E9E; --done:#127A55; --cancel:#79839B; --danger:#B3261E;
-    --radius:14px;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--paper);color:var(--ink);
-       font-family:'Anuphan',system-ui,sans-serif;font-size:16px;line-height:1.6}
-  .wrap{max-width:660px;margin:0 auto;padding:0 18px 72px}
-
-  /* ---------- หัวเว็บ ---------- */
-  header{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 100%);
-         color:#fff;border-bottom:4px solid var(--gold);padding:24px 0 22px;margin-bottom:22px}
-  header .wrap{padding-bottom:0}
-  .brand{display:flex;align-items:center;gap:14px}
-  .brand img{width:54px;height:54px;object-fit:contain;flex:none}
-  .brand h1{font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.25}
-  .brand p{margin:2px 0 0;font-size:14px;color:#BFD0EE}
-  .who{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);
-       font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#DCE7FA}
-  .who b{color:#fff;font-weight:600}
-  .who button,.who a.hdr{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;
-              padding:5px 12px;font-size:13px;font-weight:500;border-radius:999px;
-              text-decoration:none;white-space:nowrap;display:inline-block;
-              font-family:inherit;cursor:pointer;line-height:1.6}
-  .who button:hover,.who a.hdr:hover{background:rgba(255,255,255,.12)}
-  .who .actions{display:flex;gap:8px;flex:none}
-
-  /* ---------- การ์ด ---------- */
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-        padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(11,42,91,.05)}
-  h2{font-size:18px;font-weight:600;margin:0 0 4px}
-  .rule{width:34px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:18px}
-
-  label{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
+  /* เฉพาะหน้าแจ้งซ่อม — สีและโครงรวมอยู่ใน theme.css */
   .field:first-child label{margin-top:0}
-  .hint{font-weight:400;color:var(--muted);font-size:13px}
-  input[type=text],input[type=tel],select,textarea{
-    width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;
-    font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
-  textarea{min-height:100px;resize:vertical}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);
-    box-shadow:0 0 0 3px rgba(26,79,180,.15)}
-  input[type=file]{font-size:14px;color:var(--muted)}
 
-  .care{margin-top:10px;display:none;border:1px solid var(--line);border-radius:12px;
-        padding:12px 14px;background:#FAFCFF}
+  /* ผู้ดูแลห้องและอาคาร */
+  .care{margin-top:10px;display:none;border:1px solid var(--edge);border-radius:var(--radius);
+        padding:12px 14px;background:var(--field)}
   .care .person{display:flex;align-items:center;gap:12px}
-  .care .person + .person{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-  .care img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;
-            border:2px solid var(--gold);background:#E8EDF7}
-  .care .ph{width:46px;height:46px;border-radius:50%;flex:none;background:var(--navy);color:#fff;
-            display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
-  .care .role{font-size:12px;color:var(--muted);line-height:1.4}
+  .care .person + .person{margin-top:10px;padding-top:10px;border-top:1px solid var(--edge)}
+  .care img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;
+            border:2px solid var(--wait);background:var(--tile)}
+  .care .ph{width:44px;height:44px;border-radius:50%;flex:none;background:var(--tile);
+            color:var(--dim);display:flex;align-items:center;justify-content:center;
+            font-weight:600;font-size:18px;border:1px solid var(--tile-edge)}
+  .care .role{font-size:12px;color:var(--faint);line-height:1.4}
   .care .nm{font-weight:600;font-size:15px}
 
-  /* ---------- ชิปอุปกรณ์ ---------- */
+  /* ชิปเลือกอุปกรณ์ */
   .chips{display:flex;flex-wrap:wrap;gap:9px}
   .chip{position:relative}
   .chip input{position:absolute;opacity:0;width:0;height:0}
-  .chip span{display:block;padding:9px 15px;border:1px solid var(--line);border-radius:999px;
-             cursor:pointer;font-size:15px;background:#fff;user-select:none;transition:background .12s}
-  .chip span:hover{border-color:var(--blue)}
-  .chip input:checked + span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}
-  .chip input:focus-visible + span{outline:2px solid var(--blue);outline-offset:2px}
-  .chip.broken span::after{content:' • เคยแจ้งชำรุด';color:var(--danger);font-size:12px}
-  .chip.broken input:checked + span::after{color:#FFD3CF}
+  .chip span{display:block;padding:9px 15px;border:1px solid var(--tile-edge);border-radius:999px;
+             cursor:pointer;font-size:15px;background:var(--tile);user-select:none;transition:background .12s}
+  .chip span:hover{border-color:#3C6BA8}
+  .chip input:checked + span{background:var(--wait);border-color:var(--wait);
+             color:var(--on-bright);font-weight:600}
+  .chip input:focus-visible + span{outline:2px solid var(--wait);outline-offset:2px}
+  .chip.broken span::after{content:' • เคยแจ้งชำรุด';color:var(--urgent);font-size:12px}
+  .chip.broken input:checked + span::after{color:#8A2015}
 
-  /* ---------- ความเร่งด่วน ---------- */
+  /* ความเร่งด่วน */
   .sev{display:flex;flex-direction:column;gap:9px}
   .sev label{margin:0;font-weight:400;font-size:15px;display:flex;gap:12px;align-items:flex-start;
-             border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;
-             padding:12px 14px;cursor:pointer;background:#fff}
-  .sev input{margin-top:5px;flex:none;accent-color:var(--blue)}
-  .sev label:has(input:checked){border-left-color:var(--gold);background:#FFFBEC;border-color:#F0DFAE}
-  .sev label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+             border:1px solid var(--edge);border-left:4px solid var(--edge);border-radius:10px;
+             padding:12px 14px;cursor:pointer;background:var(--field)}
+  .sev input{margin-top:5px;flex:none;accent-color:var(--wait)}
+  .sev label:has(input:checked){border-left-color:var(--wait);background:#16294A;border-color:#30507F}
+  .sev label:has(input:focus-visible){outline:2px solid var(--wait);outline-offset:2px}
   .sev b{display:block;font-weight:600}
-  .sev small{color:var(--muted);font-size:13px}
+  .sev small{color:var(--dim);font-size:13px}
 
-  /* ---------- ปุ่ม ---------- */
-  button{font-family:inherit;font-size:16px;font-weight:600;border-radius:10px;cursor:pointer;border:1px solid transparent}
-  .btn-primary{background:var(--blue);color:#fff;padding:15px 20px;width:100%;font-size:17px}
-  .btn-primary:hover{background:var(--blue-dark)}
-  .btn-primary:disabled{background:var(--cancel);cursor:progress}
+  .btn-primary{width:100%;padding:15px 20px;font-size:17px}
 
-  /* ---------- ข้อความแจ้ง ---------- */
-  .msg{padding:14px 16px;border-radius:12px;margin-bottom:18px;font-size:15px;border:1px solid}
-  .msg.ok{background:#EAF6F0;border-color:#A6D5BE;color:#0D5C3F}
-  .msg.err{background:#FDECEA;border-color:#EFB6B0;color:var(--danger)}
-
-  /* ---------- รายการงาน ---------- */
-  .ticket{border-top:1px solid var(--line);padding:16px 0}
+  /* งานที่ฉันแจ้งไว้ */
+  .ticket{border-top:1px solid var(--edge);padding:15px 0}
   .ticket:first-of-type{border-top:0;padding-top:2px}
   .ticket .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-  .ticket .id{font-weight:700;font-size:14px;color:var(--navy)}
+  .ticket .id{font-weight:700;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
   .ticket .room{font-size:16px;font-weight:500;margin:3px 0}
-  .ticket .meta{font-size:13px;color:var(--muted)}
-  .badge{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;color:#fff;white-space:nowrap}
-  .b-wait{background:var(--gold);color:#4A3600} .b-doing{background:var(--doing)}
-  .b-hold{background:var(--hold)} .b-done{background:var(--done)} .b-cancel{background:var(--cancel)}
-  .empty,.loading{color:var(--muted);font-size:15px}
-  #preview{max-width:100%;border-radius:10px;margin-top:12px;display:none;border:1px solid var(--line)}
+  .ticket .meta{font-size:13px;color:var(--faint)}
 
-  /* ---------- เลือกชื่อผู้แจ้ง ---------- */
-  .gate{position:fixed;inset:0;background:rgba(7,29,64,.6);display:flex;align-items:center;
-        justify-content:center;padding:20px;z-index:9}
-  .gate .box{background:#fff;border-radius:16px;padding:26px;max-width:430px;width:100%;
-             border-top:5px solid var(--gold)}
-  .gate h2{margin-bottom:6px}
-  .gate p{margin:0 0 16px;font-size:14px;color:var(--muted)}
-  .hidden{display:none}
+  #preview{max-width:100%;border-radius:10px;margin-top:12px;display:none;border:1px solid var(--edge)}
 
-  footer{border-top:1px solid var(--line);margin-top:6px;padding:20px 0 0;
-         text-align:center;font-size:13px;color:var(--muted);line-height:1.8}
-  footer b{display:block;font-weight:600;color:var(--ink);font-size:14px}
-
-  @media (max-width:420px){
-    .brand h1{font-size:20px}
-    .brand img{width:46px;height:46px}
-    .card{padding:18px}
-  }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  footer{text-align:center;margin-top:8px}
 </style>
 </head>
 <body>

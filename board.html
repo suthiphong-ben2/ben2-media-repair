@@ -8,92 +8,72 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root{
-    --board:#091B38; --panel:#112B52; --edge:#1E3B68;
-    --tile:#17315A; --tile-edge:#254674;
-    --ink:#EAF0FB; --dim:#8BA2C7; --faint:#5C76A0;
-    --wait:#FFC426; --doing:#4FA3FF; --hold:#B48CFF; --urgent:#FF5A47;
-    --ok:#3FBF8F;
-    --rail:72px;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;background:var(--board);color:var(--ink);
-    font-family:'Anuphan',system-ui,sans-serif;font-size:16px;line-height:1.55;
-    background-image:radial-gradient(1200px 600px at 50% -10%, #12305C 0%, transparent 70%);
-    background-attachment:fixed;
-  }
-  .wrap{max-width:1680px;margin:0 auto;padding:0 20px 56px}
+  /* เฉพาะหน้าผังอาคาร — สีและโครงรวมอยู่ใน theme.css */
+  :root{--rail:72px}
+  .wrap{max-width:1680px;padding:0 20px 56px}
+  header .wrap{padding-bottom:16px}
+  .brand{flex:1;min-width:260px}
 
-  /* ---------- หัวผัง ---------- */
-  header{padding:24px 0 18px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
-  .mark{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
-  .mark img{width:46px;height:46px;object-fit:contain;flex:none}
-  h1{margin:0;font-size:25px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
-  .mark p{margin:1px 0 0;font-size:14px;color:var(--dim)}
-
-  .tally{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+  /* ยอดรวมบนหัวผัง */
+  .tally{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap;margin-left:auto}
   .tally div{line-height:1.1}
   .tally b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
   .tally span{font-size:13px;color:var(--dim)}
-  .t-wait b{color:var(--wait)} .t-doing b{color:var(--doing)} .t-hold b{color:var(--hold)}
-  .t-ok b{color:var(--ok)}
+  .t-wait b{color:var(--wait)} .t-doing b{color:var(--doing)}
+  .t-hold b{color:var(--hold)} .t-ok b{color:var(--ok)}
 
-  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
-       padding:12px 0 18px;border-bottom:1px solid var(--edge);margin-bottom:26px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
   .bar .stamp{font-size:13px;color:var(--faint);margin-right:auto}
-  button{font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;
-         border:1px solid var(--edge);background:#0E2447;color:var(--ink);
-         padding:8px 15px;border-radius:999px}
-  button:hover{border-color:#335C96;background:#13305C}
-  button[aria-pressed="true"]{background:var(--wait);border-color:var(--wait);color:#3A2A00;font-weight:600}
-  button:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+  .bar button{border-radius:999px;font-weight:500;font-size:14px;padding:8px 15px}
+  .bar button[aria-pressed="true"]{background:var(--wait);border-color:var(--wait);
+       color:var(--on-bright);font-weight:600}
 
   /* ---------- ผังอาคาร ---------- */
   .site{columns:3 430px;column-gap:30px}
   .bld{background:var(--panel);border:1px solid var(--edge);border-bottom:5px solid #2C4F85;
        border-radius:5px 5px 2px 2px;padding:16px 18px 15px;margin:0 0 30px;
        break-inside:avoid;-webkit-column-break-inside:avoid}
-
-  /* ราวบอกชั้น เดินยาวต่อเนื่องเหมือนช่องบันได */
-  .floors{position:relative}
-  .floors::before{content:'';position:absolute;left:var(--rail);top:2px;bottom:2px;width:1px;background:var(--edge)}
-
   .bld h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
   .bhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
   .keepers{display:flex;align-items:center;gap:6px;margin-left:auto}
   .keepers img,.keepers .ph{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
-  .keepers .ph{background:#20427A;color:var(--dim);display:flex;align-items:center;
+  .keepers .ph{background:var(--tile);color:var(--dim);display:flex;align-items:center;
                justify-content:center;font-size:11px;font-weight:600}
   .keepers span{font-size:12px;color:var(--faint)}
 
+  /* ราวบอกชั้น เดินยาวต่อเนื่องเหมือนช่องบันได */
+  .floors{position:relative}
+  .floors::before{content:'';position:absolute;left:var(--rail);top:2px;bottom:2px;
+                  width:1px;background:var(--edge)}
   .floor{display:flex;align-items:stretch;gap:12px;padding:7px 0}
-  .fno{width:var(--rail);flex:none;display:flex;align-items:center;justify-content:flex-end;gap:7px;
-       font-size:13px;color:var(--faint);padding-right:13px}
+  .fno{width:var(--rail);flex:none;display:flex;align-items:center;justify-content:flex-end;
+       gap:7px;font-size:13px;color:var(--faint);padding-right:13px}
   .fno b{font-size:17px;font-weight:600;color:var(--dim)}
   .units{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
 
   .rm{position:relative;width:88px;min-height:52px;border-radius:3px;
       background:var(--tile);border:1px solid var(--tile-edge);
       padding:6px 8px;text-align:left;cursor:pointer;color:var(--dim);
-      display:flex;flex-direction:column;justify-content:center;gap:1px}
-  .rm .n{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+      display:flex;flex-direction:column;justify-content:center;gap:1px;font-weight:400}
+  .rm .n{font-size:15px;font-weight:600;color:var(--ink);
+         font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .rm .s{font-size:11px;line-height:1.3;overflow:hidden;display:-webkit-box;
          -webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
   .rm.wide{width:146px}
-  .rm:hover{border-color:#3C6BA8}
-  .rm:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+  .rm:hover{border-color:#3C6BA8;background:var(--tile)}
 
-  /* ห้องที่มีปัญหา — ติดไฟขึ้นมา */
-  .rm.on{color:#0A1C36}
+  /* ห้องที่มีปัญหา ติดไฟขึ้นมา */
+  .rm.on{color:var(--on-bright)}
   .rm.on .n{color:inherit}
   .rm.wait{background:var(--wait);border-color:#FFD75E}
   .rm.doing{background:var(--doing);border-color:#8CC4FF}
   .rm.hold{background:var(--hold);border-color:#D0B8FF}
+  .rm.wait:hover{background:#FFD049} .rm.doing:hover{background:#6FB4FF}
+  .rm.hold:hover{background:#C3A2FF}
   .rm .days{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:999px;
-            background:#0A1C36;color:var(--ink);font-size:11px;font-weight:600;
+            background:var(--on-bright);color:var(--ink);font-size:11px;font-weight:600;
             display:flex;align-items:center;justify-content:center;padding:0 5px;
             border:1px solid var(--tile-edge);font-variant-numeric:tabular-nums}
   .rm.urgent{box-shadow:0 0 0 2px var(--urgent), 0 0 22px -4px var(--urgent);
@@ -102,26 +82,21 @@
     0%,100%{box-shadow:0 0 0 2px var(--urgent), 0 0 20px -6px var(--urgent)}
     50%    {box-shadow:0 0 0 2px var(--urgent), 0 0 30px 2px var(--urgent)}
   }
-  @media (prefers-reduced-motion:reduce){
-    .rm.urgent{animation:none;box-shadow:0 0 0 2px var(--urgent)}
-    *{transition:none !important}
-  }
+  @media (prefers-reduced-motion:reduce){ .rm.urgent{box-shadow:0 0 0 2px var(--urgent)} }
 
-  .quiet{font-size:13px;color:var(--faint);padding:4px 0 10px}
   .halt{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--urgent);
         border-radius:4px;padding:22px 24px;max-width:720px}
   .halt h2{margin:0 0 6px;font-size:18px;font-weight:600}
   .halt p{margin:0;color:var(--dim);font-size:15px}
 
-  /* ---------- คำอธิบายสี ---------- */
-  .key{display:flex;gap:20px;flex-wrap:wrap;align-items:center;
-       margin-top:34px;padding-top:18px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+  /* คำอธิบายสี */
+  .key{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:34px;padding-top:18px;
+       border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
   .key i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-right:7px;vertical-align:-2px}
 
-  footer{margin-top:28px;font-size:13px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap}
-  footer a{color:var(--dim)}
+  footer{display:flex;gap:16px;flex-wrap:wrap;border-top:0;margin-top:22px;padding-top:0}
 
-  /* ---------- ลิ้นชักรายละเอียด ---------- */
+  /* ลิ้นชักรายละเอียด */
   .scrim{position:fixed;inset:0;background:rgba(4,12,26,.62);opacity:0;pointer-events:none;
          transition:opacity .18s ease;z-index:60}
   .scrim.open{opacity:1;pointer-events:auto}
@@ -131,14 +106,16 @@
   .sheet.open{transform:none}
   .sheet h3{margin:0;font-size:21px;font-weight:600}
   .sheet .where{color:var(--dim);font-size:14px;margin:2px 0 20px}
-  .close{position:absolute;top:16px;right:16px;padding:6px 13px}
+  .close{position:absolute;top:16px;right:16px;padding:6px 13px;border-radius:999px;font-size:14px}
 
-  .job{border:1px solid var(--edge);border-left-width:4px;border-radius:3px;padding:13px 15px;margin-bottom:12px;background:#0E2749}
+  .job{border:1px solid var(--edge);border-left-width:4px;border-radius:3px;
+       padding:13px 15px;margin-bottom:12px;background:#0E2749}
   .job.wait{border-left-color:var(--wait)} .job.doing{border-left-color:var(--doing)}
   .job.hold{border-left-color:var(--hold)}
   .job .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:4px}
   .job .id{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
-  .tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;color:#0A1C36}
+  .tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;
+       white-space:nowrap;color:var(--on-bright)}
   .tag.wait{background:var(--wait)} .tag.doing{background:var(--doing)} .tag.hold{background:var(--hold)}
   .job .what{font-weight:600;font-size:15px}
   .job .sev{font-size:13px;color:var(--urgent);font-weight:600}
@@ -148,7 +125,6 @@
 
   @media (max-width:640px){
     .wrap{padding:0 14px 48px}
-    h1{font-size:21px}
     :root{--rail:48px}
     .site{columns:1}
     .bld{margin-bottom:22px}
@@ -163,18 +139,21 @@
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div class="mark">
+<header>
+  <div class="wrap">
+    <div class="brand">
       <img src="logo.png" alt="" onerror="this.style.display='none'">
       <div>
         <h1>ผังแจ้งซ่อมอุปกรณ์สื่อ</h1>
-        <p>ห้องเรียนและห้องปฏิบัติการ โรงเรียนเบญจมราชรังสฤษฎิ์ ๒</p>
+        <p>ห้องเรียนและห้องปฏิบัติการ โรงเรียนเบญจมราชรังสฤษฎิ์ ๒ ·
+           <a href="index.html">แจ้งซ่อม</a> · <a href="admin.html">คิวงาน</a></p>
       </div>
+      <div class="tally" id="tally"></div>
     </div>
-    <div class="tally" id="tally"></div>
-  </header>
+  </div>
+</header>
 
+<div class="wrap">
   <div class="bar">
     <span class="stamp" id="stamp">กำลังโหลดผัง…</span>
     <button id="onlyBtn" aria-pressed="false" onclick="toggleOnly()">เฉพาะห้องที่มีปัญหา</button>
@@ -194,9 +173,7 @@
   </div>
 
   <footer>
-    <span>ผังอัปเดตเองทุก 45 วินาที</span>
-    <a href="index.html">แจ้งซ่อม</a>
-    <a href="admin.html">คิวงานสำหรับผู้ดูแล</a>
+    <span>ผังอัปเดตเองทุก 45 วินาที · พัฒนาระบบโดย ครูสุทธิพงษ์ สุขสร้อย</span>
   </footer>
 </div>
 

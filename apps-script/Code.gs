@@ -344,6 +344,19 @@ function nextTicketId_(sh) {
   return 'RP' + year + '-' + Utilities.formatString('%04d', running + 1);
 }
 
+/**
+ * วันที่แบบไทย ใช้ปี พ.ศ. ทุกที่ที่ระบบแสดงวันที่
+ * ใช้ตัวนี้แทน Utilities.formatDate ตรง ๆ เพื่อให้หน้าเว็บ ไฟล์ CSV และ LINE ตรงกันหมด
+ */
+function thaiDate_(v, withTime) {
+  if (!v) return '';
+  const tz = Session.getScriptTimeZone();
+  const d = new Date(v);
+  const be = parseInt(Utilities.formatDate(d, tz, 'yyyy'), 10) + 543;
+  return Utilities.formatDate(d, tz, 'd/M/') + be +
+         (withTime ? ' ' + Utilities.formatDate(d, tz, 'HH:mm') : '');
+}
+
 /** ปีการศึกษาไทย: เดือน พ.ค.–มี.ค. นับเป็นปีการศึกษาเดียวกัน */
 function academicYear_() {
   const d = new Date();
@@ -427,7 +440,7 @@ function boardData_() {
     eqOrder: EQ_ORDER,
     statuses: STATUSES,
     year: academicYear_(),
-    updatedAt: Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm')
+    updatedAt: thaiDate_(now, true)
   };
   cacheWrite_(BOARD_KEY, JSON.stringify(data), BOARD_TTL);
   return data;
@@ -444,15 +457,15 @@ function ticketsAsObjects_(year) {
   return sh.getRange(2, 1, last - 1, 17).getValues().map((r, i) => ({
     row: i + 2,
     id: r[0],
-    reportedAt: r[1] ? Utilities.formatDate(new Date(r[1]), tz, 'd/M/yyyy HH:mm') : '',
+    reportedAt: thaiDate_(r[1], true),
     ts: r[1] ? new Date(r[1]).getTime() : 0,
     year: String(r[2] || '').trim(),
     roomCode: r[3], roomName: r[4], items: r[5], severity: r[6],
     detail: r[7], photoUrl: r[8],
     reporterName: r[9], phone: r[10],
     status: r[11], assignee: r[12], note: r[13],
-    updatedAt: r[14] ? Utilities.formatDate(new Date(r[14]), tz, 'd/M/yyyy HH:mm') : '',
-    closedAt: r[15] ? Utilities.formatDate(new Date(r[15]), tz, 'd/M/yyyy') : '',
+    updatedAt: thaiDate_(r[14], true),
+    closedAt: thaiDate_(r[15], false),
     building: String(r[16] || '').trim()
   }))
   .filter(t => !filter || t.year === filter)
@@ -545,7 +558,7 @@ function buildNewTicketMessage_(id, p, now, building, buildingCares, roomCares, 
     lines.push('ยังไม่ได้กำหนดผู้ดูแลของห้องนี้');
   }
 
-  lines.push('เวลา: ' + Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm'));
+  lines.push('เวลา: ' + thaiDate_(now, true));
   return lines.join('\n');
 }
 
