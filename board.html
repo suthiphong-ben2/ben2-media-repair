@@ -108,6 +108,10 @@
   }
 
   .quiet{font-size:13px;color:var(--faint);padding:4px 0 10px}
+  .halt{background:var(--panel);border:1px solid var(--edge);border-left:4px solid var(--urgent);
+        border-radius:4px;padding:22px 24px;max-width:720px}
+  .halt h2{margin:0 0 6px;font-size:18px;font-weight:600}
+  .halt p{margin:0;color:var(--dim);font-size:15px}
 
   /* ---------- คำอธิบายสี ---------- */
   .key{display:flex;gap:20px;flex-wrap:wrap;align-items:center;
@@ -231,13 +235,25 @@
       .then(function(r){ return r.json(); })
       .then(function(res){
         if (!res.ok) throw new Error(res.error);
+        // โค้ดฝั่งเซิร์ฟเวอร์รุ่นเก่ายังไม่รู้จักคำสั่ง board จะตอบข้อความต้อนรับกลับมาแทน
+        if (!res.data || !res.data.rooms) {
+          throw new Error('เซิร์ฟเวอร์ยังเป็นโค้ดรุ่นเก่า ยังไม่รู้จักคำสั่งผังอาคาร — ' +
+                          'ต้องวาง Code.gs ตัวใหม่ใน Apps Script แล้ว Deploy เป็น New version ก่อน');
+        }
         DATA = res.data; draw();
         document.getElementById('stamp').textContent = 'ข้อมูล ณ ' + DATA.updatedAt;
       })
       .catch(function(e){
-        document.getElementById('stamp').textContent =
-          DATA ? 'เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลเดิม ณ ' + DATA.updatedAt
-               : 'โหลดผังไม่สำเร็จ — ' + (e.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+        var msg = e.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
+        if (DATA) {
+          document.getElementById('stamp').textContent = 'เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลเดิม ณ ' + DATA.updatedAt;
+        } else {
+          document.getElementById('stamp').textContent = 'ยังแสดงผังไม่ได้';
+          document.getElementById('tally').innerHTML = '';
+          var site = document.getElementById('site');
+          site.style.columns = '1';          // กล่องแจ้งเตือนต้องไม่ถูกคอลัมน์ผ่าครึ่ง
+          site.innerHTML = '<div class="halt"><h2>ยังแสดงผังไม่ได้</h2><p>' + esc(msg) + '</p></div>';
+        }
       })
       .then(function(){ LEFT = PERIOD; });
   }
@@ -253,6 +269,7 @@
   }
 
   function draw(){
+    document.getElementById('site').style.columns = '';
     var jobs = byRoom();
     var rooms = DATA.rooms || [];
     var blds = DATA.buildings || [];
