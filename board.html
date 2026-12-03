@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผังแจ้งซ่อมอุปกรณ์สื่อ — โรงเรียนเบญจมราชรังสฤษฎิ์ ๒</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#091B38; --panel:#112B52; --edge:#1E3B68;
+    --tile:#17315A; --tile-edge:#254674;
+    --ink:#EAF0FB; --dim:#8BA2C7; --faint:#5C76A0;
+    --wait:#FFC426; --doing:#4FA3FF; --hold:#B48CFF; --urgent:#FF5A47;
+    --ok:#3FBF8F;
+    --rail:72px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--board);color:var(--ink);
+    font-family:'Anuphan',system-ui,sans-serif;font-size:16px;line-height:1.55;
+    background-image:radial-gradient(1200px 600px at 50% -10%, #12305C 0%, transparent 70%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1680px;margin:0 auto;padding:0 20px 56px}
+
+  /* ---------- หัวผัง ---------- */
+  header{padding:24px 0 18px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+  .mark{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
+  .mark img{width:46px;height:46px;object-fit:contain;flex:none}
+  h1{margin:0;font-size:25px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+  .mark p{margin:1px 0 0;font-size:14px;color:var(--dim)}
+
+  .tally{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+  .tally div{line-height:1.1}
+  .tally b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tally span{font-size:13px;color:var(--dim)}
+  .t-wait b{color:var(--wait)} .t-doing b{color:var(--doing)} .t-hold b{color:var(--hold)}
+  .t-ok b{color:var(--ok)}
+
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+       padding:12px 0 18px;border-bottom:1px solid var(--edge);margin-bottom:26px}
+  .bar .stamp{font-size:13px;color:var(--faint);margin-right:auto}
+  button{font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;
+         border:1px solid var(--edge);background:#0E2447;color:var(--ink);
+         padding:8px 15px;border-radius:999px}
+  button:hover{border-color:#335C96;background:#13305C}
+  button[aria-pressed="true"]{background:var(--wait);border-color:var(--wait);color:#3A2A00;font-weight:600}
+  button:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+
+  /* ---------- ผังอาคาร ---------- */
+  .site{columns:3 430px;column-gap:30px}
+  .bld{background:var(--panel);border:1px solid var(--edge);border-bottom:5px solid #2C4F85;
+       border-radius:5px 5px 2px 2px;padding:16px 18px 15px;margin:0 0 30px;
+       break-inside:avoid;-webkit-column-break-inside:avoid}
+
+  /* ราวบอกชั้น เดินยาวต่อเนื่องเหมือนช่องบันได */
+  .floors{position:relative}
+  .floors::before{content:'';position:absolute;left:var(--rail);top:2px;bottom:2px;width:1px;background:var(--edge)}
+
+  .bld h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .bhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .keepers{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .keepers img,.keepers .ph{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
+  .keepers .ph{background:#20427A;color:var(--dim);display:flex;align-items:center;
+               justify-content:center;font-size:11px;font-weight:600}
+  .keepers span{font-size:12px;color:var(--faint)}
+
+  .floor{display:flex;align-items:stretch;gap:12px;padding:7px 0}
+  .fno{width:var(--rail);flex:none;display:flex;align-items:center;justify-content:flex-end;gap:7px;
+       font-size:13px;color:var(--faint);padding-right:13px}
+  .fno b{font-size:17px;font-weight:600;color:var(--dim)}
+  .units{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
+
+  .rm{position:relative;width:88px;min-height:52px;border-radius:3px;
+      background:var(--tile);border:1px solid var(--tile-edge);
+      padding:6px 8px;text-align:left;cursor:pointer;color:var(--dim);
+      display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .rm .n{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rm .s{font-size:11px;line-height:1.3;overflow:hidden;display:-webkit-box;
+         -webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .rm.wide{width:146px}
+  .rm:hover{border-color:#3C6BA8}
+  .rm:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+
+  /* ห้องที่มีปัญหา — ติดไฟขึ้นมา */
+  .rm.on{color:#0A1C36}
+  .rm.on .n{color:inherit}
+  .rm.wait{background:var(--wait);border-color:#FFD75E}
+  .rm.doing{background:var(--doing);border-color:#8CC4FF}
+  .rm.hold{background:var(--hold);border-color:#D0B8FF}
+  .rm .days{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:999px;
+            background:#0A1C36;color:var(--ink);font-size:11px;font-weight:600;
+            display:flex;align-items:center;justify-content:center;padding:0 5px;
+            border:1px solid var(--tile-edge);font-variant-numeric:tabular-nums}
+  .rm.urgent{box-shadow:0 0 0 2px var(--urgent), 0 0 22px -4px var(--urgent);
+             animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{
+    0%,100%{box-shadow:0 0 0 2px var(--urgent), 0 0 20px -6px var(--urgent)}
+    50%    {box-shadow:0 0 0 2px var(--urgent), 0 0 30px 2px var(--urgent)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rm.urgent{animation:none;box-shadow:0 0 0 2px var(--urgent)}
+    *{transition:none !important}
+  }
+
+  .quiet{font-size:13px;color:var(--faint);padding:4px 0 10px}
+
+  /* ---------- คำอธิบายสี ---------- */
+  .key{display:flex;gap:20px;flex-wrap:wrap;align-items:center;
+       margin-top:34px;padding-top:18px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+  .key i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-right:7px;vertical-align:-2px}
+
+  footer{margin-top:28px;font-size:13px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--dim)}
+
+  /* ---------- ลิ้นชักรายละเอียด ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(4,12,26,.62);opacity:0;pointer-events:none;
+         transition:opacity .18s ease;z-index:60}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:#0C2246;
+         border-left:1px solid var(--edge);z-index:61;transform:translateX(100%);
+         transition:transform .22s cubic-bezier(.3,.8,.4,1);overflow-y:auto;padding:22px 22px 40px}
+  .sheet.open{transform:none}
+  .sheet h3{margin:0;font-size:21px;font-weight:600}
+  .sheet .where{color:var(--dim);font-size:14px;margin:2px 0 20px}
+  .close{position:absolute;top:16px;right:16px;padding:6px 13px}
+
+  .job{border:1px solid var(--edge);border-left-width:4px;border-radius:3px;padding:13px 15px;margin-bottom:12px;background:#0E2749}
+  .job.wait{border-left-color:var(--wait)} .job.doing{border-left-color:var(--doing)}
+  .job.hold{border-left-color:var(--hold)}
+  .job .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:4px}
+  .job .id{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;color:#0A1C36}
+  .tag.wait{background:var(--wait)} .tag.doing{background:var(--doing)} .tag.hold{background:var(--hold)}
+  .job .what{font-weight:600;font-size:15px}
+  .job .sev{font-size:13px;color:var(--urgent);font-weight:600}
+  .job p{margin:7px 0 0;font-size:14px;color:#C6D5EC}
+  .job .meta{margin-top:9px;font-size:13px;color:var(--faint);line-height:1.8}
+  .job .meta b{color:var(--dim);font-weight:500}
+
+  @media (max-width:640px){
+    .wrap{padding:0 14px 48px}
+    h1{font-size:21px}
+    :root{--rail:48px}
+    .site{columns:1}
+    .bld{margin-bottom:22px}
+    .rm{width:calc(33.333% - 5px);min-height:48px}
+    .rm.wide{width:calc(66.666% - 3px)}
+    .tally{gap:18px} .tally b{font-size:24px}
+    .sheet{width:100%;top:auto;bottom:0;height:min(82vh,640px);border-left:0;
+           border-top:1px solid var(--edge);border-radius:14px 14px 0 0;transform:translateY(100%)}
+    .sheet.open{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="mark">
+      <img src="logo.png" alt="" onerror="this.style.display='none'">
+      <div>
+        <h1>ผังแจ้งซ่อมอุปกรณ์สื่อ</h1>
+        <p>ห้องเรียนและห้องปฏิบัติการ โรงเรียนเบญจมราชรังสฤษฎิ์ ๒</p>
+      </div>
+    </div>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <div class="bar">
+    <span class="stamp" id="stamp">กำลังโหลดผัง…</span>
+    <button id="onlyBtn" aria-pressed="false" onclick="toggleOnly()">เฉพาะห้องที่มีปัญหา</button>
+    <button onclick="load()">รีเฟรช</button>
+    <button id="fsBtn" onclick="toggleFs()">เต็มจอ</button>
+  </div>
+
+  <div class="site" id="site"></div>
+
+  <div class="key">
+    <span><i style="background:var(--tile);border:1px solid var(--tile-edge)"></i>ไม่มีงานค้าง</span>
+    <span><i style="background:var(--wait)"></i>รอดำเนินการ</span>
+    <span><i style="background:var(--doing)"></i>กำลังดำเนินการ</span>
+    <span><i style="background:var(--hold)"></i>รออะไหล่ / ส่งซ่อมภายนอก</span>
+    <span><i style="background:var(--board);box-shadow:0 0 0 2px var(--urgent)"></i>ใช้งานไม่ได้เลย ยังไม่มีใครรับ</span>
+    <span><i style="background:#0A1C36;border:1px solid var(--tile-edge);border-radius:999px"></i>ตัวเลขมุมห้อง คือจำนวนวันที่รอ</span>
+  </div>
+
+  <footer>
+    <span>ผังอัปเดตเองทุก 45 วินาที</span>
+    <a href="index.html">แจ้งซ่อม</a>
+    <a href="admin.html">คิวงานสำหรับผู้ดูแล</a>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <button class="close" onclick="closeSheet()">ปิด</button>
+  <h3 id="sheetTitle"></h3>
+  <div class="where" id="sheetWhere"></div>
+  <div id="sheetBody"></div>
+</aside>
+
+<script src="config.js"></script>
+<script>
+  var DATA = null, ONLY = false, TIMER = null, LEFT = 45;
+  var PERIOD = 45;
+  var THAI = ['๐','๑','๒','๓','๔','๕','๖','๗','๘','๙'];
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function thai(n){ return String(n).split('').map(function(c){ return THAI[+c] || c; }).join(''); }
+
+  function cls(status){
+    if (!status) return '';
+    if (status.indexOf('อะไหล่') !== -1) return 'hold';
+    if (status === 'กำลังดำเนินการ') return 'doing';
+    return 'wait';
+  }
+  // งานที่ยังไม่มีใครเริ่มสำคัญที่สุด รองมาคือรออะไหล่ แล้วค่อยงานที่กำลังทำอยู่
+  var RANK = { wait: 3, hold: 2, doing: 1 };
+
+  // ---------- ดึงข้อมูล ----------
+  function load(){
+    fetch(API_URL + '?action=board', { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (!res.ok) throw new Error(res.error);
+        DATA = res.data; draw();
+        document.getElementById('stamp').textContent = 'ข้อมูล ณ ' + DATA.updatedAt;
+      })
+      .catch(function(e){
+        document.getElementById('stamp').textContent =
+          DATA ? 'เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลเดิม ณ ' + DATA.updatedAt
+               : 'โหลดผังไม่สำเร็จ — ' + (e.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+      })
+      .then(function(){ LEFT = PERIOD; });
+  }
+
+  // ---------- จัดกลุ่มและวาดผัง ----------
+  function byRoom(){
+    var map = {};
+    (DATA.tickets || []).forEach(function(t){
+      var k = (t.room || '') + '|' + (t.roomName || '');
+      (map[k] = map[k] || []).push(t);
+    });
+    return map;
+  }
+
+  function draw(){
+    var jobs = byRoom();
+    var rooms = DATA.rooms || [];
+    var blds = DATA.buildings || [];
+
+    // นับยอดรวม
+    var n = { wait: 0, doing: 0, hold: 0 };
+    Object.keys(jobs).forEach(function(k){
+      var worst = jobs[k].map(function(t){ return cls(t.status); })
+        .sort(function(a, b){ return RANK[b] - RANK[a]; })[0];
+      if (n[worst] !== undefined) n[worst]++;
+    });
+    document.getElementById('tally').innerHTML =
+      tile('t-wait', n.wait, 'ห้องรอซ่อม') +
+      tile('t-doing', n.doing, 'กำลังซ่อม') +
+      tile('t-hold', n.hold, 'รออะไหล่') +
+      tile('t-ok', rooms.length - (n.wait + n.doing + n.hold), 'ห้องปกติ');
+
+    // แบ่งห้องตามอาคารและชั้น
+    var site = {};
+    rooms.forEach(function(r){
+      var b = r.building || '-';
+      var f = (r.code && r.code.length === 3) ? r.code[1] : '-';
+      site[b] = site[b] || {};
+      (site[b][f] = site[b][f] || []).push(r);
+    });
+
+    var order = Object.keys(site).sort(function(a, b){
+      if (a === '-') return 1; if (b === '-') return -1;
+      return a.localeCompare(b, 'th', { numeric: true });
+    });
+
+    document.getElementById('site').innerHTML = order.map(function(b){
+      var info = blds.filter(function(x){ return x.code === b; })[0];
+      var title = info ? (info.name || 'อาคาร ' + b) : (b === '-' ? 'ไม่ระบุอาคาร' : 'อาคาร ' + b);
+      var keep = (info && info.caretakers || []).map(function(c){
+        return c.photo
+          ? '<img src="' + esc(c.photo) + '" alt="' + esc(c.name) + '" title="' + esc(c.name) +
+            '" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>' + esc(c.name.trim().charAt(0)) + '</span>\'">'
+          : '<span class="ph" title="' + esc(c.name) + '">' + esc(c.name.trim().charAt(0)) + '</span>';
+      }).join('');
+
+      var floors = Object.keys(site[b]).sort().reverse();
+      var rows = floors.map(function(f){
+        var list = site[b][f].slice().sort(function(x, y){
+          return (x.code || x.name).localeCompare(y.code || y.name, 'th', { numeric: true });
+        });
+        var units = list.map(function(r){ return unit(r, jobs); }).filter(Boolean).join('');
+        if (!units) return '';
+        return '<div class="floor"><div class="fno">' +
+          (f === '-' ? '<span>อื่น ๆ</span>' : 'ชั้น <b>' + thai(f) + '</b>') +
+          '</div><div class="units">' + units + '</div></div>';
+      }).join('');
+
+      return '<section class="bld"><div class="bhead"><h2>' + esc(title) + '</h2>' +
+        (keep ? '<div class="keepers"><span>ผู้ดูแล</span>' + keep + '</div>' : '') +
+        '</div>' + (rows ? '<div class="floors">' + rows + '</div>'
+                      : '<p class="quiet">ไม่มีห้องที่มีงานค้างในอาคารนี้</p>') + '</section>';
+    }).join('');
+  }
+
+  function tile(k, v, label){
+    return '<div class="' + k + '"><b>' + v + '</b><span>' + label + '</span></div>';
+  }
+
+  function unit(r, jobs){
+    var key = (r.code || '') + '|' + (r.name || '');
+    var list = jobs[key] || [];
+    if (ONLY && !list.length) return '';
+
+    var state = '', days = '', urgent = false;
+    if (list.length) {
+      state = list.map(function(t){ return cls(t.status); })
+                  .sort(function(a, b){ return RANK[b] - RANK[a]; })[0];
+      days = Math.max.apply(null, list.map(function(t){ return t.days || 0; }));
+      urgent = list.some(function(t){
+        return t.severity === 'ใช้งานไม่ได้เลย' && cls(t.status) === 'wait';
+      });
+    }
+
+    var c = ['rm'];
+    if (!r.code) c.push('wide');
+    if (state) c.push('on', state);
+    if (urgent) c.push('urgent');
+
+    var label = r.code ? '<span class="n">' + esc(r.code) + '</span><span class="s">' + esc(r.name) + '</span>'
+                       : '<span class="s" style="font-size:13px;font-weight:600">' + esc(r.name) + '</span>';
+
+    return '<button class="' + c.join(' ') + '" onclick="openSheet(' + JSON.stringify(key).replace(/"/g, '&quot;') + ')"' +
+      ' aria-label="' + esc((r.code ? 'ห้อง ' + r.code + ' ' : '') + r.name +
+        (list.length ? ' — ' + list.length + ' งานค้าง' : ' — ไม่มีงานค้าง')) + '">' +
+      label + (days !== '' && days > 0 ? '<span class="days">' + days + '</span>' : '') + '</button>';
+  }
+
+  // ---------- ลิ้นชัก ----------
+  function openSheet(key){
+    var jobs = byRoom()[key] || [];
+    var parts = key.split('|');
+    document.getElementById('sheetTitle').textContent = parts[0] ? 'ห้อง ' + parts[0] : parts[1];
+    document.getElementById('sheetWhere').textContent = parts[0] ? parts[1] : 'ไม่ระบุเลขห้อง';
+
+    document.getElementById('sheetBody').innerHTML = jobs.length
+      ? jobs.map(function(t){
+          var c = cls(t.status);
+          return '<article class="job ' + c + '">' +
+            '<div class="top"><span class="id">' + esc(t.id) + '</span>' +
+            '<span class="tag ' + c + '">' + esc(t.status) + '</span></div>' +
+            '<div class="what">' + esc(t.items) + '</div>' +
+            (t.severity === 'ใช้งานไม่ได้เลย' ? '<div class="sev">ใช้งานไม่ได้เลย</div>' : '') +
+            '<p>' + esc(t.detail) + '</p>' +
+            '<div class="meta">' +
+              '<b>แจ้งเมื่อ</b> ' + esc(t.reportedAt) + ' · รอมาแล้ว ' + (t.days || 0) + ' วัน' +
+              (t.by ? '<br><b>ผู้แจ้ง</b> ' + esc(t.by) : '') +
+              (t.assignee ? '<br><b>ผู้รับผิดชอบ</b> ' + esc(t.assignee) : '') +
+              (t.note ? '<br><b>บันทึกจากช่าง</b> ' + esc(t.note) : '') +
+            '</div></article>';
+        }).join('')
+      : '<p class="quiet">ห้องนี้ไม่มีงานค้าง อุปกรณ์ใช้งานได้ตามปกติ</p>';
+
+    document.getElementById('scrim').classList.add('open');
+    document.getElementById('sheet').classList.add('open');
+    document.querySelector('.close').focus();
+  }
+
+  function closeSheet(){
+    document.getElementById('scrim').classList.remove('open');
+    document.getElementById('sheet').classList.remove('open');
+  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+
+  // ---------- ปุ่มควบคุม ----------
+  function toggleOnly(){
+    ONLY = !ONLY;
+    document.getElementById('onlyBtn').setAttribute('aria-pressed', ONLY);
+    if (DATA) draw();
+  }
+
+  function toggleFs(){
+    var btn = document.getElementById('fsBtn');
+    if (document.fullscreenElement) { document.exitFullscreen(); btn.textContent = 'เต็มจอ'; }
+    else { document.documentElement.requestFullscreen().then(function(){ btn.textContent = 'ออกจากเต็มจอ'; }).catch(function(){}); }
+  }
+
+  // ---------- รีเฟรชอัตโนมัติ ----------
+  load();
+  setInterval(function(){
+    if (--LEFT <= 0) load();
+  }, 1000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') load();
+  });
+</script>
+</body>
+</html>

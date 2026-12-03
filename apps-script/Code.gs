@@ -34,6 +34,7 @@ function doGet(e) {
     switch (p.action) {
       case 'bootstrap': data = bootstrap_(); break;
       case 'myTickets': data = ticketsByTeacher_(p.teacher || ''); break;
+      case 'board':     data = boardData_(); break;
       default: data = { ok: true, message: 'ระบบแจ้งซ่อมอุปกรณ์สื่อ บ.ษ.๒ — API พร้อมใช้งาน' };
     }
     return reply_({ ok: true, data: data }, cb);
@@ -84,6 +85,8 @@ function requirePin_(pin) {
 const EQ_ORDER = ['โปรเจคเตอร์', 'จอรับภาพ', 'เครื่องเสียง', 'ลำโพง', 'สายสัญญาณภาพ (HDMI)'];
 const EQ_CODE  = { 'ไม่มี': '0', 'มี': '1', 'ชำรุด': '2' };
 const CACHE_KEY = 'bootstrap_v2';
+const BOARD_KEY = 'board_v1';
+const BOARD_TTL = 45;   // วินาที — ผังอาคารต้องสดกว่าข้อมูลตั้งต้น
 const CACHE_TTL = 21600; // 6 ชั่วโมง
 
 // ---------- ข้อมูลตั้งต้นสำหรับหน้าเว็บ ----------
@@ -129,7 +132,7 @@ function cacheRead_(key) {
   }
 }
 
-function cacheWrite_(key, text) {
+function cacheWrite_(key, text, ttl) {
   try {
     const cache = CacheService.getScriptCache();
     const SIZE = 90000;
@@ -140,7 +143,7 @@ function cacheWrite_(key, text) {
       n++;
     }
     map[key + ':n'] = String(n);
-    cache.putAll(map, CACHE_TTL);
+    cache.putAll(map, ttl || CACHE_TTL);
   } catch (err) {
     console.error('cache write failed: ' + err);
   }
@@ -163,9 +166,12 @@ function compactRooms_() {
 function clearCache() {
   try {
     const cache = CacheService.getScriptCache();
-    const n = parseInt(cache.get(CACHE_KEY + ':n'), 10) || 0;
-    const keys = [CACHE_KEY + ':n'];
-    for (let i = 0; i < n; i++) keys.push(CACHE_KEY + ':' + i);
+    const keys = [];
+    [CACHE_KEY, BOARD_KEY].forEach(k => {
+      const n = parseInt(cache.get(k + ':n'), 10) || 0;
+      keys.push(k + ':n');
+      for (let i = 0; i < n; i++) keys.push(k + ':' + i);
+    });
     cache.removeAll(keys);
   } catch (err) {
     console.error('cache clear failed: ' + err);
@@ -378,6 +384,54 @@ function setRoomEquip_(roomCode, items, value) {
 }
 
 function markRoomBroken_(roomCode, items) { setRoomEquip_(roomCode, items, 'ชำรุด'); }
+
+// ---------- ข้อมูลผังอาคาร (เปิดให้ทุกคนดูได้ ไม่ต้องใช้รหัส) ----------
+/**
+ * ข้อมูลสำหรับหน้าผังอาคาร board.html
+ * ส่งเฉพาะงานที่ยังไม่ปิด และตัดข้อมูลติดต่อส่วนตัวออก เพราะหน้านี้เปิดสาธารณะ
+ * ถ้าไม่อยากให้ขึ้นชื่อผู้แจ้งบนผัง ให้เปลี่ยน SHOW_REPORTER เป็น false
+ */
+const SHOW_REPORTER = true;
+
+function boardData_() {
+  const cached = cacheRead_(BOARD_KEY);
+  if (cached) return JSON.parse(cached);
+
+  const tz = Session.getScriptTimeZone();
+  const now = new Date();
+  const open = ticketsAsObjects_().filter(t => t.status !== 'เสร็จสิ้น' && t.status !== 'ยกเลิก');
+
+  const tickets = open.map(t => {
+    const o = {
+      id: t.id,
+      room: String(t.roomCode || '').trim(),
+      roomName: t.roomName,
+      building: t.building,
+      items: t.items,
+      severity: t.severity,
+      status: t.status,
+      detail: t.detail,
+      reportedAt: t.reportedAt,
+      days: t.ts ? Math.floor((now.getTime() - t.ts) / 86400000) : 0
+    };
+    if (t.assignee) o.assignee = t.assignee;
+    if (t.note) o.note = t.note;
+    if (SHOW_REPORTER && t.reporterName) o.by = t.reporterName;
+    return o;
+  });
+
+  const data = {
+    rooms: compactRooms_(),
+    buildings: getBuildings_(),
+    tickets: tickets,
+    eqOrder: EQ_ORDER,
+    statuses: STATUSES,
+    year: academicYear_(),
+    updatedAt: Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm')
+  };
+  cacheWrite_(BOARD_KEY, JSON.stringify(data), BOARD_TTL);
+  return data;
+}
 
 // ---------- อ่านรายการแจ้งซ่อม ----------
 function ticketsAsObjects_(year) {
